@@ -10,7 +10,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
     mkdir -p /var/lib/apt/lists/partial && \
     apt-get update -qq && \
     apt-get install -y --no-install-recommends \
-        adwaita-icon-theme-legacy librsvg2-common flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
+        adwaita-icon-theme-legacy gnome-themes-extra-data librsvg2-common flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
         dbus-x11 xdg-utils system-config-printer polkitd \
@@ -33,7 +33,9 @@ COPY files/autostart/ /etc/xdg/autostart/
 
 # XFCE's shipped default asks for the Tango icon theme, which is not installed;
 # use AdwaitaLegacy instead so the applications menu gets its category icons.
-RUN sed -i 's#<property name="IconThemeName" type="string" value="Tango"/>#<property name="IconThemeName" type="string" value="AdwaitaLegacy"/>#' \
+RUN sed -i \
+        -e 's#<property name="IconThemeName" type="string" value="Tango"/>#<property name="IconThemeName" type="string" value="AdwaitaLegacy"/>#' \
+        -e 's#<property name="ThemeName" type="string" value="Xfce"/>#<property name="ThemeName" type="string" value="Adwaita-dark"/>#' \
         /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 
 # Locale, logind session registration and the session environment. Without
