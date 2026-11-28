@@ -21,6 +21,12 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
 # The system-level Flatpak remote is part of the image, not local state.
 COPY files/flatpak/remotes.d/ /etc/flatpak/remotes.d/
 
+# NetworkManager: manage all interfaces and provide a DHCP profile that
+# matches any Ethernet device, so networking works without a manual setup.
+COPY files/networkmanager/10-manage-all.conf /etc/NetworkManager/conf.d/
+COPY files/networkmanager/wired-dhcp.nmconnection /etc/NetworkManager/system-connections/
+RUN chmod 600 /etc/NetworkManager/system-connections/wired-dhcp.nmconnection
+
 # XFCE on Xorg with LightDM autologin for vinod.
 COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
 COPY files/autostart/ /etc/xdg/autostart/

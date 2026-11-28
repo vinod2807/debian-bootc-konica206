@@ -1,0 +1,14 @@
+[connection]
+id=wired-dhcp
+uuid=8f14e45f-ea0b-4c1d-9f2a-6b7c8d9e0f12
+type=ethernet
+autoconnect=true
+autoconnect-priority=0
+
+[ethernet]
+
+[ipv4]
+method=auto
+
+[ipv6]
+method=auto
