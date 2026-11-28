@@ -1,18 +1,10 @@
-# Debian bootc image for /dev/sda7, derived from the moving upstream tag.
-# No bootloader is installed by bootc: the machine's GRUB lives on /dev/sda3
-# and gets its entries from /boot/grub2/custom.cfg there.
-FROM ghcr.io/bootcrew/debian-bootc:latest
+# Debian 13 Trixie (Stable) bootc image for /dev/sda7, derived from the moving
+# upstream :latest tag. No bootloader is installed by bootc: the machine's GRUB
+# lives on /dev/sda3 and gets its entries from /boot/grub2/custom.cfg there.
+FROM ghcr.io/daemoncores/debian-bootc:latest
 
-# The upstream image strips dpkg metadata, so `apt-get install` cannot work.
-# Download the needed .deb files and unpack them straight into the image.
-# - ostree/podman/conmon/crun are required by `bootc install to-filesystem`
-# - sudo + the vinod user are for console login on the installed system
-RUN mkdir -p /var/lib/apt/lists/partial && \
-    apt-get update -qq && \
-    cd /tmp && apt-get download -qq ostree podman libsubid6 conmon crun sudo && \
-    for d in *.deb; do dpkg-deb -x "$d" /; done && \
-    rm -f /tmp/*.deb && \
-    rm -rf /var/lib/apt/lists/*
+# The base image already ships ostree/podman/conmon/crun/sudo, so no apt step
+# is needed (and its auxiliary APT repo is currently broken).
 
 # The password hash is supplied as a BuildKit secret (GitHub Actions secret
 # VINOD_PASSWORD_HASH); it is never stored in the image layers or this repo.
