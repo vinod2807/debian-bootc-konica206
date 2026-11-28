@@ -11,12 +11,18 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
     apt-get update -qq && \
     apt-get install -y --no-install-recommends \
         flatpak bubblewrap xdg-dbus-proxy curl jq python3 unzip \
-        cups libcups2t64 libcupsimage2t64 && \
+        cups libcups2t64 libcupsimage2t64 \
+        xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
+        dbus-x11 xdg-utils system-config-printer && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
 # The system-level Flatpak remote is part of the image, not local state.
 COPY files/flatpak/remotes.d/ /etc/flatpak/remotes.d/
+
+# XFCE on Xorg with LightDM autologin for vinod.
+COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
+RUN systemctl enable lightdm.service cups.service
 
 # The password hash is supplied as a BuildKit secret (GitHub Actions secret
 # VINOD_PASSWORD_HASH); it is never stored in the image layers or this repo.
