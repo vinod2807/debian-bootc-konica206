@@ -62,10 +62,17 @@ sudo podman run --rm --privileged --net=host --pid=host \
 
 ```bash
 sudo bootc upgrade          # stages a new deployment; does not touch GRUB
-# then update /dev/sda3's custom.cfg:
+# then regenerate sda3's /boot/grub2/custom.cfg for BOTH sda6 and sda7:
 sudo /var/home/vinod/update-grub-from-sda6.sh
 sudo systemctl reboot
 ```
+
+The script installed on sda3 at
+`/var/lib/konica-grub/update-konica-grub.sh` (a copy is kept in `tools/`) syncs
+boot artifacts/BLS entries from both bootc installs and rewrites the managed
+GRUB block for sda6 + sda7. Ubuntu entries are unmanaged: they use stable
+`/boot/vmlinuz` and `/boot/vmlinuz.old` symlinks and follow kernel upgrades
+automatically.
 
 Use the GRUB menu on sda3 to choose the Debian (sda7), BlueBuild (sda6),
 Ubuntu (latest / previous), or other entries.
