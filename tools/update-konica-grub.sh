@@ -18,13 +18,14 @@ CFG=/boot/grub2/custom.cfg
 BEGIN='# BEGIN konica206 (managed by ~/update-konica-grub.sh) - do not edit between markers'
 END='# END konica206 (managed by ~/update-konica-grub.sh)'
 
-dry_run=0; force=0; quiet=0
+dry_run=0; force=0; quiet=0; from_sda7=0; clean_mnt7=1
 for arg in "$@"; do
     case "$arg" in
-        --dry-run) dry_run=1 ;;
-        --force)   force=1 ;;
-        --quiet)   quiet=1 ;;
-        *) echo "usage: $0 [--dry-run] [--force] [--quiet]" >&2; exit 2 ;;
+        --dry-run)  dry_run=1 ;;
+        --force)    force=1 ;;
+        --quiet)    quiet=1 ;;
+        --from-sda7) from_sda7=1 ;;   # booted from sda7; use a read-only view via $SDA7_VIEW
+        *) echo "usage: $0 [--dry-run] [--force] [--quiet] [--from-sda7]" >&2; exit 2 ;;
     esac
 done
 
@@ -39,13 +40,22 @@ fi
 [ -r "$CFG" ] || { echo "Cannot read $CFG" >&2; exit 1; }
 
 MNT6=$(mktemp -d /tmp/konica-grub6-XXXXXX)
-MNT7=$(mktemp -d /tmp/konica-grub7-XXXXXX)
+if [ "$from_sda7" -eq 1 ]; then
+    [ -n "${SDA7_VIEW:-}" ] || { echo "--from-sda7 requires SDA7_VIEW" >&2; exit 2; }
+    MNT7="$SDA7_VIEW"
+    clean_mnt7=0
+else
+    MNT7=$(mktemp -d /tmp/konica-grub7-XXXXXX)
+fi
 ENTRIES=$(mktemp)
 NEWCFG=$(mktemp)
 cleanup() {
     mountpoint -q "$MNT6" && "${SUDO[@]}" umount "$MNT6" >/dev/null 2>&1 || true
-    mountpoint -q "$MNT7" && "${SUDO[@]}" umount "$MNT7" >/dev/null 2>&1 || true
-    rmdir "$MNT6" "$MNT7" >/dev/null 2>&1 || true
+    if [ "$clean_mnt7" -eq 1 ]; then
+        mountpoint -q "$MNT7" && "${SUDO[@]}" umount "$MNT7" >/dev/null 2>&1 || true
+        rmdir "$MNT7" >/dev/null 2>&1 || true
+    fi
+    rmdir "$MNT6" >/dev/null 2>&1 || true
     rm -f "$ENTRIES" "$NEWCFG"
 }
 trap cleanup EXIT
@@ -117,7 +127,9 @@ for f in "$BLS6"/ostree-*.conf; do
 done
 
 # ---------------------------------------------------------------- sda7 (Debian bootc)
-"${SUDO[@]}" mount -o rw "$DEV7" "$MNT7"
+if [ "$from_sda7" -eq 0 ]; then
+    "${SUDO[@]}" mount -o rw "$DEV7" "$MNT7"
+fi
 BLS7="$MNT7/boot/loader.1/entries"
 [ -d "$BLS7" ] || { echo "No BLS entries found on $DEV7 (expected $BLS7)" >&2; exit 1; }
 
@@ -131,9 +143,10 @@ for f in $(find "$BLS7" -maxdepth 1 -name 'ostree-*.conf' 2>/dev/null | sort -t-
     # /boot/ostree/default-<boot-sum>/vmlinuz-<kver>  ->  deployment's /usr/lib/modules
     bootsum=$(sed -n -E 's#.*/boot/ostree/default-([^/]+)/.*#\1#p' <<<"$linux" | head -1)
     dep=$(readlink -f "$MNT7/ostree/boot.1/default/$bootsum/0" 2>/dev/null || true)
-    if [ -n "$dep" ] && [ -d "$dep/usr/lib/modules" ]; then
+    # When running from sda7 itself the booted root is read-only; bootc has
+    # already written the artifacts for staged deployments, so only read here.
+    if [ "$from_sda7" -eq 0 ] && [ -n "$dep" ] && [ -d "$dep/usr/lib/modules" ]; then
         kdir=$(find "$dep/usr/lib/modules" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | tail -1)
-        kver=$(basename "$kdir")
         target="$MNT7$linux"
         src="$kdir/vmlinuz"
         [ -f "$target" ] || { "${SUDO[@]}" mkdir -p "$(dirname "$target")"; "${SUDO[@]}" cp -f "$src" "$target"; }
@@ -171,7 +184,7 @@ BLOCK=$(mktemp)
     done < <(sort -t $'\t' -k1,1 -k2,2n "$ENTRIES")
     echo "$END"
 } >"$BLOCK"
-trap 'rm -f "$ENTRIES" "$NEWCFG" "$BLOCK"; mountpoint -q "$MNT6" && "${SUDO[@]}" umount "$MNT6" >/dev/null 2>&1 || true; mountpoint -q "$MNT7" && "${SUDO[@]}" umount "$MNT7" >/dev/null 2>&1 || true; rmdir "$MNT6" "$MNT7" >/dev/null 2>&1 || true' EXIT
+trap 'rm -f "$ENTRIES" "$NEWCFG" "$BLOCK"; mountpoint -q "$MNT6" && "${SUDO[@]}" umount "$MNT6" >/dev/null 2>&1 || true; if [ "$clean_mnt7" -eq 1 ]; then mountpoint -q "$MNT7" && "${SUDO[@]}" umount "$MNT7" >/dev/null 2>&1 || true; rmdir "$MNT7" >/dev/null 2>&1 || true; fi; rmdir "$MNT6" >/dev/null 2>&1 || true' EXIT
 
 if [ "$dry_run" = 1 ]; then
     cat "$BLOCK"
