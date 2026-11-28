@@ -3,8 +3,20 @@
 # lives on /dev/sda3 and gets its entries from /boot/grub2/custom.cfg there.
 FROM ghcr.io/daemoncores/debian-bootc:latest
 
-# The base image already ships ostree/podman/conmon/crun/sudo, so no apt step
-# is needed (and its auxiliary APT repo is currently broken).
+# Flatpak, CUPS and the updater-script prerequisites are installed into the
+# image (local-only add-ons must not rely on bootc overlay). The auxiliary
+# DaemonCores APT source is currently broken, so use Debian's own repos.
+RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
+    mkdir -p /var/lib/apt/lists/partial && \
+    apt-get update -qq && \
+    apt-get install -y --no-install-recommends \
+        flatpak bubblewrap xdg-dbus-proxy curl jq python3 unzip \
+        cups libcups2t64 libcupsimage2t64 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# The system-level Flatpak remote is part of the image, not local state.
+COPY files/flatpak/remotes.d/ /etc/flatpak/remotes.d/
 
 # The password hash is supplied as a BuildKit secret (GitHub Actions secret
 # VINOD_PASSWORD_HASH); it is never stored in the image layers or this repo.
