@@ -1,0 +1,9 @@
+# Managed by NetworkManager. The upstream base image ships an
+# "# ifupdown2-autoconf" marker here and rewrites this file at boot; when that
+# probe succeeds it adds "iface <nic> inet dhcp" while NetworkManager (managed=true)
+# already runs DHCP on the same NIC. Two DHCP clients leave NM "connected" but
+# with no working route. Keeping the marker out makes ifupdown2-autoconf a no-op.
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback

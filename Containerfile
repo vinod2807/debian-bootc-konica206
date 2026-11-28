@@ -32,6 +32,16 @@ COPY files/networkmanager/10-manage-all.conf /etc/NetworkManager/conf.d/
 COPY files/networkmanager/wired-dhcp.nmconnection /etc/NetworkManager/system-connections/
 RUN chmod 600 /etc/NetworkManager/system-connections/wired-dhcp.nmconnection
 
+# The upstream base image enables ifupdown2 whose autoconf rewrites
+# /etc/network/interfaces on every boot. When its DHCP probe succeeds it adds
+# a "dhcp" stanza for the NIC that NetworkManager already manages, so both run
+# a DHCP client on the same interface and NM ends up connected without a route.
+# Ship an interfaces file without the autoconf marker and mask networking.service
+# so NetworkManager is the only DHCP client.
+COPY files/network/interfaces /etc/network/interfaces
+RUN mkdir -p /etc/systemd/system && \
+    ln -sf /dev/null /etc/systemd/system/networking.service
+
 # XFCE on Xorg with LightDM autologin for vinod.
 COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
 COPY files/autostart/ /etc/xdg/autostart/
