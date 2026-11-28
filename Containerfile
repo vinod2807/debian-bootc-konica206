@@ -3,6 +3,12 @@
 # lives on /dev/sda3 and gets its entries from /boot/grub2/custom.cfg there.
 FROM ghcr.io/daemoncores/debian-bootc:latest
 
+# Crash/freeze fixes from vinod2807/linux-pc-crash-fixes (see docs/CRASH-FIXES.md).
+# bootc reads the kargs.d TOML and applies the kernel arguments at install time
+# and to existing systems on upgrade; modprobe.d is the belt-and-braces copy.
+COPY files/system/usr/lib/bootc/kargs.d/90-linux-pc-crash-fixes.toml /usr/lib/bootc/kargs.d/90-linux-pc-crash-fixes.toml
+COPY files/system/etc/modprobe.d/90-linux-pc-crash-fixes.conf /etc/modprobe.d/90-linux-pc-crash-fixes.conf
+
 # Flatpak, CUPS and the updater-script prerequisites are installed into the
 # image (local-only add-ons must not rely on bootc overlay). The auxiliary
 # DaemonCores APT source is currently broken, so use Debian's own repos.
