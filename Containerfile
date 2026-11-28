@@ -13,7 +13,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
         adwaita-icon-theme-legacy gnome-themes-extra-data librsvg2-common flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
-        dbus-x11 xdg-utils system-config-printer system-config-printer-applet polkitd \
+        dbus-x11 xdg-utils system-config-printer polkitd \
         xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs \
         sane-airscan \
         samba samba-common samba-common-bin samba-libs \
