@@ -130,8 +130,12 @@ done
 if [ "$from_sda7" -eq 0 ]; then
     "${SUDO[@]}" mount -o rw "$DEV7" "$MNT7"
 fi
-BLS7="$MNT7/boot/loader.1/entries"
-[ -d "$BLS7" ] || { echo "No BLS entries found on $DEV7 (expected $BLS7)" >&2; exit 1; }
+# bootc has used both loader.1 and loader.0 for sda7 depending on version.
+BLS7=""
+for d in "$MNT7/boot/loader.0/entries" "$MNT7/boot/loader.1/entries"; do
+    [ -d "$d" ] && BLS7="$d" && break
+done
+[ -n "$BLS7" ] || { echo "No BLS entries found on $DEV7" >&2; exit 1; }
 
 for f in $(find "$BLS7" -maxdepth 1 -name 'ostree-*.conf' 2>/dev/null | sort -t- -k2,2n); do
     title=$(awk '$1=="title"   {$1=""; sub(/^ /,""); print; exit}' "$f")
@@ -142,7 +146,9 @@ for f in $(find "$BLS7" -maxdepth 1 -name 'ostree-*.conf' 2>/dev/null | sort -t-
 
     # /boot/ostree/default-<boot-sum>/vmlinuz-<kver>  ->  deployment's /usr/lib/modules
     bootsum=$(sed -n -E 's#.*/boot/ostree/default-([^/]+)/.*#\1#p' <<<"$linux" | head -1)
-    dep=$(readlink -f "$MNT7/ostree/boot.1/default/$bootsum/0" 2>/dev/null || true)
+    bootn=$(sed -n -E 's#.*ostree=/ostree/boot\.([0-9]+)/default/.*#\1#p' <<<"$opts" | head -1)
+    [ -n "$bootn" ] || bootn=1
+    dep=$(readlink -f "$MNT7/ostree/boot.$bootn/default/$bootsum/0" 2>/dev/null || true)
     # When running from sda7 itself the booted root is read-only; bootc has
     # already written the artifacts for staged deployments, so only read here.
     if [ "$from_sda7" -eq 0 ] && [ -n "$dep" ] && [ -d "$dep/usr/lib/modules" ]; then
