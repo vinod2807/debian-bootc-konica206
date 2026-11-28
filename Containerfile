@@ -13,7 +13,8 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
         flatpak bubblewrap xdg-dbus-proxy curl jq python3 unzip \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
-        dbus-x11 xdg-utils system-config-printer polkitd && \
+        dbus-x11 xdg-utils system-config-printer polkitd \
+        network-manager network-manager-gnome && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
@@ -22,6 +23,7 @@ COPY files/flatpak/remotes.d/ /etc/flatpak/remotes.d/
 
 # XFCE on Xorg with LightDM autologin for vinod.
 COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
+COPY files/autostart/ /etc/xdg/autostart/
 
 # Locale, logind session registration and the session environment. Without
 # pam_systemd, logind does not see the session and shutdown/reboot is greyed out.
@@ -31,7 +33,8 @@ RUN printf 'LANG=C.UTF-8\n' > /etc/default/locale && \
 RUN mkdir -p /etc/environment.d && \
     printf 'LANG=C.UTF-8\nXDG_DATA_DIRS=/home/vinod/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share\n' \
         > /etc/environment.d/flatpak.conf
-RUN systemctl enable lightdm.service cups.service systemd-logind.service dbus.service polkit.service
+RUN systemctl disable systemd-networkd.service 2>/dev/null || true; \
+    systemctl enable lightdm.service cups.service systemd-logind.service dbus.service polkit.service NetworkManager.service
 
 # The password hash is supplied as a BuildKit secret (GitHub Actions secret
 # VINOD_PASSWORD_HASH); it is never stored in the image layers or this repo.

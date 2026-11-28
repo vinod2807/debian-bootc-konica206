@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Network Manager Applet
+Comment=Manage network connections
+Exec=nm-applet
+Autostart=true
+X-GNOME-Autostart-enabled=true
+Categories=Settings;System;
