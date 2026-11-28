@@ -10,7 +10,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
     mkdir -p /var/lib/apt/lists/partial && \
     apt-get update -qq && \
     apt-get install -y --no-install-recommends \
-        flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
+        adwaita-icon-theme-legacy flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
         dbus-x11 xdg-utils system-config-printer polkitd \
@@ -30,6 +30,11 @@ RUN chmod 600 /etc/NetworkManager/system-connections/wired-dhcp.nmconnection
 # XFCE on Xorg with LightDM autologin for vinod.
 COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
 COPY files/autostart/ /etc/xdg/autostart/
+
+# XFCE's shipped default asks for the Tango icon theme, which is not installed;
+# use AdwaitaLegacy instead so the applications menu gets its category icons.
+RUN sed -i 's#<property name="IconThemeName" type="string" value="Tango"/>#<property name="IconThemeName" type="string" value="AdwaitaLegacy"/>#' \
+        /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml
 
 # Locale, logind session registration and the session environment. Without
 # pam_systemd, logind does not see the session and shutdown/reboot is greyed out.
