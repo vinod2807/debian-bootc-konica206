@@ -10,7 +10,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
     mkdir -p /var/lib/apt/lists/partial && \
     apt-get update -qq && \
     apt-get install -y --no-install-recommends \
-        flatpak bubblewrap xdg-dbus-proxy curl jq python3 unzip \
+        flatpak bubblewrap xdg-dbus-proxy curl gh jq python3 unzip \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
         dbus-x11 xdg-utils system-config-printer polkitd \
@@ -33,7 +33,11 @@ COPY files/autostart/ /etc/xdg/autostart/
 
 # Locale, logind session registration and the session environment. Without
 # pam_systemd, logind does not see the session and shutdown/reboot is greyed out.
+# The upstream image ships /usr/lib/locale -> var/usr/lib/locale, which resolves
+# relative to /usr/lib and is broken; point it at the real /var location so
+# LANG=C.UTF-8 actually works (otherwise bash warns on every shell start).
 RUN printf 'LANG=C.UTF-8\n' > /etc/default/locale && \
+    ln -sfn ../../var/usr/lib/locale /usr/lib/locale && \
     (grep -q pam_systemd /etc/pam.d/lightdm || \
         sed -i '/pam_loginuid.so/a session  required        pam_systemd.so' /etc/pam.d/lightdm)
 RUN mkdir -p /etc/environment.d && \
