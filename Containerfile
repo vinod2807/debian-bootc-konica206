@@ -54,6 +54,11 @@ RUN mkdir -p /etc/systemd/system && \
 COPY files/lightdm/ /etc/lightdm/lightdm.conf.d/
 COPY files/autostart/ /etc/xdg/autostart/
 
+# bootc keeps /var across upgrades while /usr is replaced atomically, so the
+# fontconfig cache can be stale after an upgrade. Refresh it at every boot.
+COPY files/fonts/fontconfig-cache.service /etc/systemd/system/fontconfig-cache.service
+RUN systemctl enable fontconfig-cache.service
+
 # XFCE's shipped default asks for the Tango icon theme, which is not installed;
 # use AdwaitaLegacy instead so the applications menu gets its category icons.
 RUN sed -i \

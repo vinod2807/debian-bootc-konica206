@@ -1,0 +1,16 @@
+[Unit]
+# bootc replaces /usr atomically on upgrade while /var (including the
+# fontconfig cache) persists. A new image can therefore ship fonts that are
+# invisible to fontconfig until its cache is refreshed. Do it at boot so no
+# manual `fc-cache` is needed after an upgrade.
+Description=Refresh fontconfig cache for bootc image fonts
+After=local-fs.target
+Before=display-manager.service
+ConditionPathExists=/usr/share/fonts
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/fc-cache -f
+
+[Install]
+WantedBy=multi-user.target
