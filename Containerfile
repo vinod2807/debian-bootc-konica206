@@ -25,6 +25,8 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
         samba samba-common samba-common-bin samba-libs \
         samba-dsdb-modules samba-vfs-modules smbclient cifs-utils \
         fastfetch \
+        fonts-indic fonts-knda fonts-lohit-knda fonts-gubbi fonts-navilu \
+        fonts-noto-core fonts-noto-color-emoji fonts-symbola \
         network-manager network-manager-gnome && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
