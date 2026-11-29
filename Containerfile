@@ -27,6 +27,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
         fastfetch \
         fonts-indic fonts-knda fonts-lohit-knda fonts-gubbi fonts-navilu \
         fonts-noto-core fonts-noto-color-emoji fonts-symbola \
+        fonts-dejavu-core fonts-dejavu-mono \
         network-manager network-manager-gnome && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
