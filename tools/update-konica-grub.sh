@@ -60,7 +60,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# ---------------------------------------------------------------- sda6 (as before)
+# ---------------------------------------------------------------- sda6 (Fedora bootc)
+# Intentionally disabled: sda6 now boots from bootc-maintained bootsum
+# symlinks in /ostree/boot.1/default/<bootsum>/0. Regenerating here would
+# reintroduce stale boot.0/<deployment-checksum> entries, and no updategrub
+# run is needed for this install any more.
+if false; then
+
 "${SUDO[@]}" mount -o rw "$DEV6" "$MNT6"
 DEPLOY6="$MNT6/ostree/deploy/default/deploy"
 BLS6="$MNT6/boot/loader.0/entries"
@@ -125,6 +131,7 @@ for f in "$BLS6"/ostree-*.conf; do
     title=${title//\'/}
     printf 'sda6\t%s\t%s\t%s\t%s\t%s\n' "$i" "$title" "$linux" "$initrd" "$opts" >>"$ENTRIES"
 done
+fi
 
 # ---------------------------------------------------------------- sda7 (Debian bootc)
 if [ "$from_sda7" -eq 0 ]; then
