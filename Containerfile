@@ -12,6 +12,10 @@ COPY files/system/etc/modprobe.d/90-linux-pc-crash-fixes.conf /etc/modprobe.d/90
 # Flatpak, CUPS and the updater-script prerequisites are installed into the
 # image (local-only add-ons must not rely on bootc overlay). The auxiliary
 # DaemonCores APT source is currently broken, so use Debian's own repos.
+# gnome-keyring provides the org.freedesktop.secrets D-Bus service that
+# libsecret clients (e.g. ZapFast) need; gcr provides the SystemPrompter used
+# to create and unlock keys. Both are Recommends, so name them explicitly
+# because this block uses --no-install-recommends.
 RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
     mkdir -p /var/lib/apt/lists/partial && \
     apt-get update -qq && \
@@ -20,6 +24,7 @@ RUN rm -f /etc/apt/sources.list.d/debian-bootc.sources && \
         cups libcups2t64 libcupsimage2t64 \
         xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg \
         dbus-x11 xdg-utils system-config-printer polkitd \
+        gnome-keyring gcr \
         xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs \
         sane-airscan \
         samba samba-common samba-common-bin samba-libs \
